@@ -12,14 +12,16 @@ pauses resumable across Streamlit reruns without re-running earlier nodes.
 from __future__ import annotations
 
 import contextlib
+import html
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import streamlit as st
 
 from talent_scout.config import Settings
-from talent_scout.models import ClarifyingQuestion, HiringRequest, ScoutResult
+from talent_scout.models import ClarifyingQuestion, HiringRequest, MarketBrief, ScoutResult
 from talent_scout.output import render_transcript, write_artifacts
 from talent_scout.request_text import parse_request_text
 from talent_scout.runner import ScoutRunner
@@ -38,6 +40,197 @@ MODEL_DEFAULTS = {
     "anthropic": "claude-3-5-haiku-latest",
     "google": "gemini-2.0-flash",
 }
+
+
+def _inject_styles() -> None:
+    """White canvas, navy sidebar, blue actions and rounded cards."""
+    st.markdown(
+        """
+<style>
+:root {
+  --ts-navy: #0b1f3a;
+  --ts-navy-2: #12305c;
+  --ts-blue: #2563eb;
+  --ts-blue-dark: #1d4ed8;
+  --ts-ink: #0f172a;
+  --ts-muted: #64748b;
+  --ts-line: #e2e8f0;
+}
+
+html, body, .stApp {
+  background: #ffffff;
+  color: var(--ts-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+[data-testid="stHeader"] {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+}
+.block-container {
+  max-width: 1180px;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+/* Navy sidebar */
+section[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, var(--ts-navy) 0%, var(--ts-navy-2) 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+section[data-testid="stSidebar"] * { color: #eaf1fb; }
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] strong { color: #ffffff; }
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] small { color: #b9c8de !important; }
+section[data-testid="stSidebar"] label { color: #dbe6f6 !important; }
+section[data-testid="stSidebar"] hr { border-color: rgba(255, 255, 255, 0.14); }
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] textarea,
+section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+section[data-testid="stSidebar"] [data-baseweb="select"] * {
+  color: var(--ts-ink) !important;
+}
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] textarea,
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+section[data-testid="stSidebar"] input::placeholder,
+section[data-testid="stSidebar"] textarea::placeholder { color: #94a3b8 !important; }
+section[data-testid="stSidebar"] .stButton > button {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-weight: 600;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+/* Blue primary actions */
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"],
+button[data-testid="stBaseButton-primary"] {
+  background: linear-gradient(180deg, var(--ts-blue), var(--ts-blue-dark));
+  border: 1px solid var(--ts-blue-dark);
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 650;
+  padding: 0.55rem 1.1rem;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+}
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover {
+  background: var(--ts-blue-dark);
+  border-color: var(--ts-blue-dark);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+/* Quiet secondary actions */
+.stButton > button[kind="secondary"],
+.stDownloadButton > button {
+  background: #ffffff;
+  border: 1px solid var(--ts-line);
+  border-radius: 10px;
+  color: var(--ts-ink);
+  font-weight: 600;
+}
+.stButton > button[kind="secondary"]:hover,
+.stDownloadButton > button:hover {
+  border-color: #93c5fd;
+  color: var(--ts-blue-dark);
+}
+
+/* Rounded bordered containers become cards */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: #ffffff;
+  border: 1px solid var(--ts-line) !important;
+  border-radius: 18px !important;
+  padding: 1rem 1.15rem !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+/* Metric cards */
+div[data-testid="stMetric"] {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border: 1px solid var(--ts-line);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+div[data-testid="stMetric"] label { color: var(--ts-muted); font-weight: 600; }
+div[data-testid="stMetricValue"] { color: var(--ts-navy); font-weight: 750; }
+
+/* Tabs */
+button[data-baseweb="tab"] { border-radius: 10px 10px 0 0; font-weight: 600; }
+button[data-baseweb="tab"][aria-selected="true"] { color: var(--ts-blue); }
+div[data-baseweb="tab-highlight"] { background-color: var(--ts-blue); }
+
+/* Job posting cards */
+.ts-job-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin: 0.5rem 0 1.5rem;
+}
+a.ts-job-card, div.ts-job-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 132px;
+  background: #ffffff;
+  border: 1px solid var(--ts-line);
+  border-radius: 16px;
+  padding: 16px 16px 14px;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+a.ts-job-card:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.13);
+}
+.ts-job-title { color: var(--ts-navy) !important; font-weight: 750; font-size: 0.98rem; line-height: 1.32; }
+.ts-job-company { color: #475569 !important; font-size: 0.86rem; margin-top: 5px; }
+.ts-job-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ts-blue) !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.ts-job-badge {
+  color: #1d4ed8 !important;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+div[data-testid="stAlert"] { border-radius: 14px; }
+h1, h2, h3, h4 { color: var(--ts-navy); letter-spacing: -0.01em; }
+</style>
+""",
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -120,14 +313,14 @@ def _sidebar_settings() -> tuple[Settings, bool]:
 
     st.sidebar.divider()
     st.sidebar.caption("Samples")
-    if st.sidebar.button("Load clear sample", use_container_width=True):
+    if st.sidebar.button("Load clear sample", width="stretch"):
         st.session_state.request_text = CLEAR_SAMPLE
         st.rerun()
-    if st.sidebar.button("Load ambiguous sample", use_container_width=True):
+    if st.sidebar.button("Load ambiguous sample", width="stretch"):
         st.session_state.request_text = AMBIGUOUS_SAMPLE
         st.rerun()
     st.sidebar.divider()
-    if st.sidebar.button("Start a new run", use_container_width=True, type="secondary"):
+    if st.sidebar.button("Start a new run", width="stretch", type="secondary"):
         _reset()
         st.rerun()
     st.sidebar.caption(
@@ -190,9 +383,7 @@ def _start_form(settings: Settings) -> None:
             col_e, col_f = st.columns(2)
             seniority = col_e.text_input("Seniority", placeholder="senior / mid / entry")
             work_mode = col_f.selectbox("Work mode", ["", "onsite", "hybrid", "remote", "flexible"])
-        submitted = st.form_submit_button(
-            "Start research", type="primary", use_container_width=True
-        )
+        submitted = st.form_submit_button("Start research", type="primary", width="stretch")
 
     if not submitted:
         with st.expander("How this works", expanded=False):
@@ -378,6 +569,46 @@ def _confidence_chip(confidence: str) -> str:
     }.get(str(confidence), str(confidence))
 
 
+def _safe_url(url: str) -> str:
+    candidate = (url or "").strip()
+    parsed = urlparse(candidate)
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        return candidate
+    return ""
+
+
+def _job_cards(brief: MarketBrief) -> None:
+    """Render the brief's source postings as rounded, clickable job cards."""
+    st.markdown("### Job postings")
+    sources = list(brief.sources or [])
+    if not sources:
+        st.caption("No source postings were returned for this brief.")
+        return
+
+    cards: list[str] = []
+    for source in sources:
+        title = html.escape(source.title or "Role")
+        company = html.escape(source.company or "Employer")
+        body = (
+            '<div class="ts-job-badge">Posting</div>'
+            f'<div class="ts-job-title">{title}</div>'
+            f'<div class="ts-job-company">{company}</div>'
+        )
+        url = _safe_url(source.url)
+        if url:
+            cards.append(
+                f'<a class="ts-job-card" href="{html.escape(url, quote=True)}" '
+                f'target="_blank" rel="noopener noreferrer">{body}'
+                '<div class="ts-job-foot"><span>View posting</span><span>↗</span></div></a>'
+            )
+        else:
+            cards.append(
+                f'<div class="ts-job-card">{body}'
+                '<div class="ts-job-foot"><span>No link available</span></div></div>'
+            )
+    st.markdown(f'<div class="ts-job-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+
 def _brief_view(result: ScoutResult) -> None:
     brief = result.brief
     assert brief is not None
@@ -397,7 +628,8 @@ def _brief_view(result: ScoutResult) -> None:
         brief.outlook_reason or "Demand-side outlook based on posting volume and mix.", icon="📈"
     )
     st.markdown("### Summary")
-    st.write(brief.summary)
+    with st.container(border=True):
+        st.write(brief.summary)
 
     st.markdown("### Insights")
     for insight in brief.insights:
@@ -419,28 +651,22 @@ def _brief_view(result: ScoutResult) -> None:
 
     recommendation = brief.recommendations
     st.markdown("### Recommendation")
-    col_e, col_f = st.columns(2)
-    col_e.write(f"**Suggested title**  \n{recommendation.suggested_title}")
-    col_f.write(f"**Advertised band**  \n{recommendation.salary_band_text}")
-    st.write(f"**Lead skills:** {', '.join(recommendation.lead_skills) or 'n/a'}")
-    st.caption(recommendation.rationale)
+    with st.container(border=True):
+        col_e, col_f = st.columns(2)
+        col_e.write(f"**Suggested title**  \n{recommendation.suggested_title}")
+        col_f.write(f"**Advertised band**  \n{recommendation.salary_band_text}")
+        st.write(f"**Lead skills:** {', '.join(recommendation.lead_skills) or 'n/a'}")
+        st.caption(recommendation.rationale)
 
     st.markdown("### Limitations")
-    if brief.limitations:
-        for item in brief.limitations:
-            st.markdown(f"- {item}")
-    else:
-        st.caption("None recorded.")
+    with st.container(border=True):
+        if brief.limitations:
+            for item in brief.limitations:
+                st.markdown(f"- {item}")
+        else:
+            st.caption("None recorded.")
 
-    st.markdown("### Sources")
-    if brief.sources:
-        for source in brief.sources:
-            if source.url:
-                st.markdown(f"- [{source.title}]({source.url}) — {source.company}")
-            else:
-                st.markdown(f"- {source.title} — {source.company} (no URL)")
-    else:
-        st.caption("No source URLs were returned.")
+    _job_cards(brief)
 
 
 def _downloads(result: ScoutResult) -> None:
@@ -452,21 +678,24 @@ def _downloads(result: ScoutResult) -> None:
             data=json.dumps(result.brief.model_dump(mode="json"), indent=2, ensure_ascii=False),
             file_name=f"brief-{result.brief.brief_id}.json",
             mime="application/json",
-            use_container_width=True,
+            width="stretch",
+            key=f"download_brief_json_{result.thread_id}",
         )
         col_b.download_button(
             "Brief Markdown",
             data=result.markdown,
             file_name=f"brief-{result.brief.brief_id}.md",
             mime="text/markdown",
-            use_container_width=True,
+            width="stretch",
+            key=f"download_brief_md_{result.thread_id}",
         )
     col_c.download_button(
         "Run record JSON",
         data=json.dumps(result.run_record, indent=2, ensure_ascii=False, default=str),
         file_name=f"run-{result.thread_id}.json",
         mime="application/json",
-        use_container_width=True,
+        width="stretch",
+        key=f"download_run_json_{result.thread_id}",
     )
     with st.expander("Full transcript", expanded=False):
         st.markdown(render_transcript(result))
@@ -475,6 +704,7 @@ def _downloads(result: ScoutResult) -> None:
             data=render_transcript(result),
             file_name=f"transcript-{result.thread_id}.md",
             mime="text/markdown",
+            key=f"download_transcript_expander_{result.thread_id}",
         )
 
 
@@ -505,7 +735,7 @@ def _run_record_view(result: ScoutResult) -> None:
                 }
                 for item in attempts
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -589,6 +819,7 @@ def _result_view(runner: ScoutRunner, result: ScoutResult) -> None:
             data=render_transcript(result, request_text=st.session_state.get("request_text")),
             file_name=f"transcript-{result.thread_id}.md",
             mime="text/markdown",
+            key=f"download_transcript_tab_{result.thread_id}",
         )
 
 
@@ -604,6 +835,7 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
+    _inject_styles()
     settings, _ = _sidebar_settings()
     st.title("🔭 Talent Market Scout")
     st.caption(
