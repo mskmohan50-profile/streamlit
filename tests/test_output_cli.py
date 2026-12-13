@@ -139,10 +139,19 @@ def test_settings_from_args_applies_overrides() -> None:
     settings = settings_from_args(args)
     assert settings.talent_scout_data_mode == "fixture"
     assert settings.talent_scout_llm_provider == "heuristic"
+    assert settings.talent_scout_llm_model == "deterministic-rules-v1"
     assert settings.talent_scout_max_postings == 42
     assert settings.talent_scout_batch_size == 25
     assert settings.talent_scout_max_fetch_attempts == 3  # clamped to the supported max
     assert settings.talent_scout_user_id == "analyst"
+
+
+def test_heuristic_model_label_can_be_overridden() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["run", "Data Analyst", "--heuristic", "--model", "custom-rules"])
+    settings = settings_from_args(args)
+    assert settings.talent_scout_llm_provider == "heuristic"
+    assert settings.talent_scout_llm_model == "custom-rules"
 
 
 def test_request_from_args_overrides_parsed_request() -> None:

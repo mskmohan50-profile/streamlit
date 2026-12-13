@@ -168,6 +168,7 @@ def settings_from_args(args: argparse.Namespace) -> Settings:
         updates["talent_scout_data_mode"] = "live"
     if getattr(args, "heuristic", False):
         updates["talent_scout_llm_provider"] = "heuristic"
+        updates.setdefault("talent_scout_llm_model", "deterministic-rules-v1")
     elif getattr(args, "provider", None):
         updates["talent_scout_llm_provider"] = args.provider
     if getattr(args, "model", None):
