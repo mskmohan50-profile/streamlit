@@ -1,120 +1,106 @@
 # Talent Market Scout
 
-A human-in-the-loop LangGraph agent that turns a hiring request into an **evidence-backed
-talent market brief**: what the postings actually say about demand, pay, skills and hiring
-patterns — with confidence tags, posting counts, source links and a full run record.
+An AI-powered talent market intelligence platform built using Python, LangGraph, and Streamlit. It analyzes job postings and generates evidence-backed hiring reports covering market demand, salary trends, required skills, and hiring patterns.
 
-It works with live [Adzuna](https://developer.adzuna.com/) data and a real LLM, but ships
-with an **offline deterministic mode** so the whole flow (including the clarification
-interrupt) can be reviewed, tested and demoed with no keys and no network.
+## Key Features
+- Human-in-the-loop LangGraph AI agent.
+- Live Adzuna job market data integration.
+- AI-powered hiring demand and salary analysis.
+- Skill extraction and market trend insights.
+- Human clarification and search-plan approval.
+- Confidence scores and source references.
+- Interactive Streamlit dashboard.
+- Offline deterministic demo mode without API keys.
+- Exportable JSON and Markdown reports.
+- Run history, audit logs, caching, and error handling.
 
----
+## Tech Stack
+Python, LangGraph, Streamlit, Adzuna API, LLMs, Pandas, HTTPX, Pytest, Ruff, MyPy.
 
-## Quickstart (offline, no keys)
+## Installation & Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mskmohan50-profile/streamlit.git
+cd streamlit
+```
+
+### 2. Create Virtual Environment
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: . .venv/bin/activate
+```
+
+### 3. Activate Virtual Environment
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Windows CMD:
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+### 4. Install Dependencies
+
+```bash
 pip install -e ".[ui,dev]"
+```
 
-# 1. A clear request: straight through to a brief
-talent-scout run --fixture --heuristic \
-  "Hiring a Data Analyst in Bengaluru, India"
+### 5. Run Offline Demo
 
-# 2. An ambiguous request: pauses for answers, then broadens a thin search
-talent-scout run --fixture --heuristic \
-  --answers-file samples/02-ambiguous-engineer-texas/answers.json \
-  "I need an Engineer in Texas."
+```bash
+talent-scout run --fixture --heuristic "Hiring a Data Analyst in Bengaluru, India"
+```
 
-# 3. Explore in the browser
+### 6. Run Ambiguous Request Demo
+
+```bash
+talent-scout run --fixture --heuristic --answers-file samples/02-ambiguous-engineer-texas/answers.json "I need an Engineer in Texas."
+```
+
+### 7. Launch Streamlit Application
+
+```bash
 streamlit run streamlit_app.py
 ```
 
-Both sample runs are checked in under [`samples/`](samples/README.md), including the exact
-questions asked, the brief JSON/Markdown and a full run transcript. Fixture data is
-synthetic and is labelled as such in every generated brief.
+Open the local URL displayed in the terminal, usually:
 
-> On Windows, prefer `--answers-file` over inline `--answers` JSON: PowerShell's native
-> argument handling strips the quotes inside an inline JSON object.
+```text
+http://localhost:8501
+```
 
----
+## Live API Configuration
 
-## Live mode
+Create a `.env` file using `.env.example` as a template.
 
-1. Copy `.env.example` → `.env` and fill in:
-   - `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` (free key from the Adzuna developer portal)
-   - one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`
-   - optionally `TALENT_SCOUT_LLM_PROVIDER` / `TALENT_SCOUT_LLM_MODEL`, and a
-     fallback model for malformed structured output.
-2. Run:
+Configure:
+
+```env
+ADZUNA_APP_ID=your_app_id
+ADZUNA_APP_KEY=your_app_key
+OPENAI_API_KEY=your_api_key
+```
+
+Run live analysis:
 
 ```bash
 talent-scout run "Senior Data Analyst in London" --out runs/london-analyst
-talent-scout providers        # check what is configured
 ```
 
-`TALENT_SCOUT_DATA_MODE=auto` (the default) uses live Adzuna when credentials exist and
-falls back to fixtures otherwise. Use `--live` or `--fixture` to force a mode. Secrets are
-read from the environment/`.env` only; `.env` is git-ignored and `.env.example` contains
-no real values.
-
----
-
-## What makes this more than a prompt chain
-
-| Concern | How it is handled |
-| --- | --- |
-| Vague request | Typed intake assessment asks up to three focused questions; the graph **interrupts** and waits. Answers can be edited in the UI or supplied with `--answers`/`--auto`. |
-| Human approval before spending calls | Optional second pause shows the search plan for approve / edit / reject. |
-| Thin data | If a fetch round is below the relevance threshold, the agent broadens the date window and geography — at most **two** retries. |
-| Too many postings | Retrieval is bounded by a tool-call budget; analysis fans out over batches (`Send`) and merges deterministic facts. A hard cap (`--max-postings`) keeps cost predictable. |
-| Hallucinated numbers | The LLM never owns a number. Python computes counts, salary stats, skills, confidence and the outlook; any prose containing an unsupported number is replaced with a deterministic template. |
-| Provider/API failure | Structured-output retries + optional fallback model; Adzuna retries with backoff, a disk cache with stale fallback and a circuit breaker. LLM failures degrade to rule-based behaviour. No stack traces leak into the UI. |
-| Auditability | `brief.json` is the API contract; `brief.md` the human view; `run.json` records attempts, tool calls, batches, timings and config; `transcript.md` tells the story. |
-
-The hiring outlook is explicitly a **demand-side proxy** (volume, employer breadth,
-seniority mix and concentration). Candidate supply is not observed and the brief says so.
-
----
-
-## Interfaces
-
-### CLI
+Check configured providers:
 
 ```bash
-talent-scout run --help
-talent-scout run --fixture --heuristic --json "Data Analyst in Bengaluru"
-talent-scout run --plan-approval --approve-plan "Data Analyst in Bengaluru"
-talent-scout run --fixture --heuristic --auto --out runs/auto "Engineer in Texas"
 talent-scout providers
 ```
 
-Useful flags: `--role`, `--location`, `--country`, `--currency`, `--seniority`,
-`--work-mode`, `--details`, `--answers`, `--answers-file`, `--auto`, `--yes`,
-`--plan-approval`, `--approve-plan`, `--thread-id`, `--user-id`, `--out`, `--json`,
-`--quiet`, `--max-postings`, `--batch-size`, `--max-fetch-attempts`.
-
-Interactive runs prompt for clarification and plan approval; scripted runs use
-`--answers-file` / `--auto`. Cancelling anywhere writes no brief.
-
-### Streamlit UI
-
-```bash
-pip install -e ".[ui]"
-streamlit run streamlit_app.py
-```
-
-The UI keeps the runner in `st.session_state`, so an `interrupt()` pause survives reruns.
-It offers clarification forms, plan approve/edit/reject, brief tabs, downloads, artifact
-saving, transcript and run record. Requires no keys in fixture/heuristic mode.
-
-The configuration sidebar starts collapsed to keep the brief full-width. Open it to switch
-between the **Aurora**, **Midnight** and **Parchment** palettes, change the reasoning engine
-or data source, and load the clear/ambiguous samples. Theme changes apply live on rerun.
-
-
-## Quality checks
+## Quality Checks
 
 ```bash
 pytest
@@ -123,23 +109,14 @@ ruff format --check src app tests streamlit_app.py
 mypy src/talent_scout
 ```
 
-The suite is fully offline: the heuristic backend and fixture jobs client replace the LLM
-and Adzuna, while `httpx.MockTransport` and fake models exercise the real client/tool/
-structured-output code paths. No test needs a key.
+## Project Documentation
 
----
+- `docs/WRITEUP.md` – Project overview.
+- `docs/ARCHITECTURE.md` – System architecture.
+- `samples/README.md` – Sample executions and reports.
 
-## Documentation
+## License
 
-- [One-page write-up](docs/WRITEUP.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Sample runs](samples/README.md)
+MIT License.
 
-## Limitations
-
-Fixture numbers are synthetic; live results depend on Adzuna coverage and OCR-free salary
-fields. Pay disclosure is often partial, skills extraction is lexicon-plus-LLM and may miss
-unusual phrasing, and posting volume measures hiring activity — not candidate supply or
-offer acceptance. Treat the brief as decision support, not a market census.
-
-[MIT licensed](LICENSE).
+**Note:** Offline fixture data is synthetic. Live market insights depend on Adzuna coverage and available salary information.
