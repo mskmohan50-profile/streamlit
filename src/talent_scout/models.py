@@ -181,7 +181,13 @@ class SearchPlan(BaseModel):
     @property
     def queries(self) -> list[str]:
         seen: set[str] = set()
-        return [v for v in self.title_variants if not (v.lower() in seen or seen.add(v.lower()))]
+        unique: list[str] = []
+        for variant in self.title_variants:
+            key = variant.lower()
+            if key not in seen:
+                seen.add(key)
+                unique.append(variant)
+        return unique
 
 
 class JobPosting(BaseModel):

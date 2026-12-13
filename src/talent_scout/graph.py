@@ -241,6 +241,7 @@ def _parse_plan_decision(decision: object, plan: SearchPlan) -> tuple[str, Searc
         if action in {"reject", "cancel", "no", "stop"}:
             return "reject", plan
         edits = decision.get("plan") if isinstance(decision.get("plan"), dict) else decision
+        assert isinstance(edits, dict)
         allowed = {
             key: value
             for key, value in edits.items()
@@ -676,7 +677,7 @@ def build_graph(
     builder.add_node("fetch", guard("fetch", fetch))
     builder.add_node("broaden", guard("broaden", broaden))
     builder.add_node("dispatch", guard("dispatch", dispatch))
-    builder.add_node("analyze_batch", analyze_batch)
+    builder.add_node("analyze_batch", analyze_batch)  # type: ignore[call-overload]
     builder.add_node("merge_analysis", guard("merge_analysis", merge_analysis))
     builder.add_node("write_brief", guard("write_brief", write_brief))
 

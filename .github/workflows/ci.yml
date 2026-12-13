@@ -30,6 +30,8 @@ jobs:
         run: ruff check src app tests streamlit_app.py
       - name: Ruff format
         run: ruff format --check src app tests streamlit_app.py
+      - name: Mypy
+        run: mypy src/talent_scout
 
   test:
     name: Test (Python ${{ matrix.python-version }})

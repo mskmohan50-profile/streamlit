@@ -455,7 +455,7 @@ def _build_skill_stats(postings: list[JobPosting], batch_results: list[dict]) ->
         for index, posting in enumerate(postings):
             per_posting.setdefault(index, set(extract_posting_skills(posting)))
 
-    counts = Counter()
+    counts: Counter[str] = Counter()
     for skills in per_posting.values():
         counts.update(skills)
     total = len(postings)

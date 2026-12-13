@@ -142,6 +142,7 @@ docs/                      write-up, architecture, demo script
 pytest
 ruff check src app tests streamlit_app.py
 ruff format --check src app tests streamlit_app.py
+mypy src/talent_scout
 ```
 
 The suite is fully offline: the heuristic backend and fixture jobs client replace the LLM

@@ -1073,7 +1073,7 @@ def heuristic_brief(facts: MarketFacts) -> BriefDraft:
         )
     mode_counts = volume.work_modes
     if mode_counts:
-        mode = max(mode_counts, key=mode_counts.get)
+        mode = max(mode_counts, key=lambda name: mode_counts[name])
         mode_count = mode_counts[mode]
         insights.append(
             DraftInsight(

@@ -40,7 +40,8 @@ normalisation/outliers, skill merging, dedupe/relevance, confidence/outlook, the
 client (mock transport, retries, cache, circuit breaker), the tool contract and both loops,
 structured-output retry/fallback, all graph branches (batching >200 postings, cap, plan
 approval/rejection, cancellation, memory, failure guard), grounding and the CLI/artifacts.
-`ruff check` and `ruff format --check` are clean.
+`ruff check` and `ruff format --check` are clean, and `mypy src/talent_scout` passes
+without ignores beyond the single LangGraph `Send` node signature.
 
 ## Limitations and next steps
 

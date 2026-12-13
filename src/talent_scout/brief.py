@@ -138,7 +138,7 @@ def _template_insights(facts: MarketFacts) -> dict[InsightKind, str]:
         )
 
     if volume.work_modes:
-        mode = max(volume.work_modes, key=volume.work_modes.get)
+        mode = max(volume.work_modes, key=lambda name: volume.work_modes[name])
         count = volume.work_modes[mode]
         label = mode.title() if mode != "unspecified" else "Unspecified"
         builders[InsightKind.WORK_PATTERNS] = (
@@ -367,11 +367,11 @@ def assemble_brief(
         canonical = top_skills.get(skill.strip().lower())
         if canonical and canonical not in lead_skills:
             lead_skills.append(canonical)
-    for skill in facts.skills:
+    for stat in facts.skills:
         if len(lead_skills) >= 5:
             break
-        if skill.skill not in lead_skills:
-            lead_skills.append(skill.skill)
+        if stat.skill not in lead_skills:
+            lead_skills.append(stat.skill)
     lead_skills = lead_skills[:5]
 
     if facts.salary.has_data:

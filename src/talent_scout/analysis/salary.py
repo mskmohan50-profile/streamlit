@@ -230,6 +230,7 @@ def collect_salary_samples(postings: list[JobPosting], currency: str) -> list[Sa
         )
         annual_lo = annualise(lo, period) if lo else None
         annual_hi = annualise(hi, period) if hi else None
+        midpoint: float | None
         if annual_lo and annual_hi:
             midpoint = (annual_lo + annual_hi) / 2
         else:

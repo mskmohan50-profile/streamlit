@@ -12,6 +12,8 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
+from pydantic import SecretStr
+
 from talent_scout import heuristics, prompts
 from talent_scout.analysis.skills import (
     canonicalise_llm_skill,
@@ -410,7 +412,7 @@ def _build_model(settings: Settings, provider: str, model_name: str):
 
         return ChatOpenAI(
             model=model_name,
-            api_key=settings.openai_api_key,
+            api_key=SecretStr(settings.openai_api_key),
             temperature=settings.talent_scout_llm_temperature,
             timeout=settings.talent_scout_llm_timeout_seconds,
             max_retries=1,
@@ -419,11 +421,12 @@ def _build_model(settings: Settings, provider: str, model_name: str):
         from langchain_anthropic import ChatAnthropic
 
         return ChatAnthropic(
-            model=model_name,
-            api_key=settings.anthropic_api_key,
+            model_name=model_name,
+            api_key=SecretStr(settings.anthropic_api_key),
             temperature=settings.talent_scout_llm_temperature,
             timeout=settings.talent_scout_llm_timeout_seconds,
             max_retries=1,
+            stop=None,
         )
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI

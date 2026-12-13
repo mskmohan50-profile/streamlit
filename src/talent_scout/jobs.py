@@ -208,7 +208,7 @@ class AdzunaClient:
         page = max(1, min(int(page), 10))
         results_per_page = max(1, min(int(results_per_page), 50))
         max_days_old = max(1, min(int(max_days_old), 180))
-        params = {
+        params: dict[str, str | int | float | bool | None] = {
             "app_id": self.settings.adzuna_app_id,
             "app_key": self.settings.adzuna_app_key,
             "results_per_page": results_per_page,

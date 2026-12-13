@@ -64,7 +64,7 @@ def alias_lookup() -> dict[str, SkillDef]:
     return lookup
 
 
-def skill_catalog() -> list[dict[str, str]]:
+def skill_catalog() -> list[dict[str, object]]:
     return [
         {"canonical": d.canonical, "category": d.category, "aliases": list(d.aliases)}
         for d in load_taxonomy()
@@ -137,7 +137,7 @@ def canonicalise_llm_skill(
 def merge_batch_skills(
     postings: list[JobPosting],
     batches: Iterable[dict],
-) -> tuple[list[tuple[str, dict[str, set[str]]]], dict[str, list[str]]]:
+) -> tuple[list[tuple[int, dict[str, set[str]]]], dict[str, list[str]]]:
     """Combine per-batch skill maps into posting-level canonical sets.
 
     Returns ``(per_posting_skills, alias_map)``. Each posting appears in exactly
