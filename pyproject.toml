@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "talent-market-scout"
+version = "1.0.0"
+description = "A human-in-the-loop LangGraph agent that turns a hiring request into an evidence-backed talent market brief."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Talent Market Scout" }]
+keywords = ["langgraph", "langchain", "hiring", "labour-market", "agent"]
+
+dependencies = [
+  "langgraph>=0.6,<1.0",
+  "langchain>=0.3,<1.0",
+  "langchain-core>=0.3.72,<1.0",
+  "langchain-openai>=0.3",
+  "langchain-anthropic>=0.3",
+  "langchain-google-genai>=2.0",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.5",
+  "httpx>=0.27",
+  "python-dotenv>=1.0",
+  "tenacity>=9.0",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.40"]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "respx>=0.22",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[project.scripts]
+talent-scout = "talent_scout.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/talent_scout"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "network: tests that would call a real external API (deselected by default)",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:langchain_core.*",
+  "ignore::langchain_core._api.deprecation.LangChainPendingDeprecationWarning",
+  "ignore:The default value of `allowed_objects` will change.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "B008", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+ignore_missing_imports = true
+check_untyped_defs = true

@@ -1,0 +1,891 @@
+{
+  "thread_id": "scout-b093436008a7",
+  "status": "completed",
+  "mode": "fixture",
+  "data_source": "fixture (synthetic)",
+  "llm_provider": "heuristic",
+  "llm_model": "deterministic-rules-v1",
+  "started_at": "2026-12-13T13:17:26.609056+00:00",
+  "completed_at": "2026-12-13T13:17:27.408873+00:00",
+  "raw_request": "Hiring a Data Analyst in Bengaluru, India",
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bengaluru, India",
+    "country_code": "in",
+    "currency": "INR",
+    "seniority": null,
+    "work_mode": null,
+    "details": "Hiring a Data Analyst in Bengaluru, India",
+    "raw_request": "Hiring a Data Analyst in Bengaluru, India"
+  },
+  "plan": {
+    "role_title": "Data Analyst",
+    "location": "Bengaluru, India",
+    "country_code": "in",
+    "currency": "INR",
+    "title_variants": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Analytics Analyst",
+      "Business Intelligence Analyst",
+      "Data Analytics Specialist"
+    ],
+    "include_terms": [
+      "data analyst",
+      "data analytics",
+      "business intelligence",
+      "analytics",
+      "analyst"
+    ],
+    "exclude_terms": [
+      "data engineer",
+      "software engineer",
+      "devops",
+      "sales"
+    ],
+    "max_days_old": 30,
+    "target_postings": 60,
+    "enough_threshold": 20,
+    "pages_per_query": 2,
+    "broaden_level": 0,
+    "broaden_action": "",
+    "assumptions": [],
+    "notes": "Search 5 title variants around 'Data Analyst' in Bengaluru, India; target 60 postings, minimum 20."
+  },
+  "clarifications": [],
+  "questions_asked": [],
+  "pending_interrupt": null,
+  "fetch_attempts": 1,
+  "fetch_history": [
+    {
+      "attempt": 1,
+      "broaden_level": 0,
+      "queries": [
+        "Data Analyst",
+        "Business Data Analyst",
+        "Analytics Analyst",
+        "Business Intelligence Analyst",
+        "Data Analytics Specialist"
+      ],
+      "tool_calls": [
+        {
+          "query": "Data Analyst",
+          "location": "Bengaluru, India",
+          "page": 1,
+          "ok": true,
+          "returned": 50,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 6,
+          "fallback": false
+        },
+        {
+          "query": "Business Data Analyst",
+          "location": "Bengaluru, India",
+          "page": 1,
+          "ok": true,
+          "returned": 50,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Analytics Analyst",
+          "location": "Bengaluru, India",
+          "page": 1,
+          "ok": true,
+          "returned": 50,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Business Intelligence Analyst",
+          "location": "Bengaluru, India",
+          "page": 1,
+          "ok": true,
+          "returned": 49,
+          "total_available": 49,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Data Analytics Specialist",
+          "location": "Bengaluru, India",
+          "page": 1,
+          "ok": true,
+          "returned": 41,
+          "total_available": 41,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Data Analyst",
+          "location": "Bengaluru, India",
+          "page": 2,
+          "ok": true,
+          "returned": 2,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Business Data Analyst",
+          "location": "Bengaluru, India",
+          "page": 2,
+          "ok": true,
+          "returned": 2,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 4,
+          "fallback": false
+        },
+        {
+          "query": "Analytics Analyst",
+          "location": "Bengaluru, India",
+          "page": 2,
+          "ok": true,
+          "returned": 2,
+          "total_available": 52,
+          "cached": false,
+          "error": null,
+          "duration_ms": 5,
+          "fallback": false
+        },
+        {
+          "query": "Business Intelligence Analyst",
+          "location": "Bengaluru, India",
+          "page": 2,
+          "ok": true,
+          "returned": 0,
+          "total_available": 49,
+          "cached": false,
+          "error": null,
+          "duration_ms": 4,
+          "fallback": false
+        },
+        {
+          "query": "Data Analytics Specialist",
+          "location": "Bengaluru, India",
+          "page": 2,
+          "ok": true,
+          "returned": 0,
+          "total_available": 41,
+          "cached": false,
+          "error": null,
+          "duration_ms": 4,
+          "fallback": false
+        }
+      ],
+      "postings_returned": 246,
+      "unique_after_dedupe": 52,
+      "relevant": 52,
+      "errors": [],
+      "duration_seconds": 0.1,
+      "broaden_action": "",
+      "fallback_queries": []
+    }
+  ],
+  "dedupe": {
+    "input_count": 246,
+    "unique_count": 52,
+    "duplicates_removed": 194,
+    "method": "id + canonical URL + title/company/location/description fingerprint",
+    "groups": [
+      {
+        "key": "fixture:fx-data_analyst-0070",
+        "kept_id": "fx-data_analyst-0070",
+        "removed_ids": [
+          "fx-data_analyst-0070"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0038",
+        "kept_id": "fx-data_analyst-0038",
+        "removed_ids": [
+          "fx-data_analyst-0038"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0012",
+        "kept_id": "fx-data_analyst-0012",
+        "removed_ids": [
+          "fx-data_analyst-0012"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0067",
+        "kept_id": "fx-data_analyst-0067",
+        "removed_ids": [
+          "fx-data_analyst-0067"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0011",
+        "kept_id": "fx-data_analyst-0011",
+        "removed_ids": [
+          "fx-data_analyst-0011"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0020",
+        "kept_id": "fx-data_analyst-0020",
+        "removed_ids": [
+          "fx-data_analyst-0020"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0031",
+        "kept_id": "fx-data_analyst-0031",
+        "removed_ids": [
+          "fx-data_analyst-0031"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0053",
+        "kept_id": "fx-data_analyst-0053",
+        "removed_ids": [
+          "fx-data_analyst-0053"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0056",
+        "kept_id": "fx-data_analyst-0056",
+        "removed_ids": [
+          "fx-data_analyst-0056"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0017",
+        "kept_id": "fx-data_analyst-0017",
+        "removed_ids": [
+          "fx-data_analyst-0017"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0015",
+        "kept_id": "fx-data_analyst-0015",
+        "removed_ids": [
+          "fx-data_analyst-0015"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0029",
+        "kept_id": "fx-data_analyst-0029",
+        "removed_ids": [
+          "fx-data_analyst-0029"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0024",
+        "kept_id": "fx-data_analyst-0024",
+        "removed_ids": [
+          "fx-data_analyst-0024"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0033",
+        "kept_id": "fx-data_analyst-0033",
+        "removed_ids": [
+          "fx-data_analyst-0033"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0061",
+        "kept_id": "fx-data_analyst-0061",
+        "removed_ids": [
+          "fx-data_analyst-0061"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0077",
+        "kept_id": "fx-data_analyst-0077",
+        "removed_ids": [
+          "fx-data_analyst-0077"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0004",
+        "kept_id": "fx-data_analyst-0004",
+        "removed_ids": [
+          "fx-data_analyst-0004"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0013",
+        "kept_id": "fx-data_analyst-0013",
+        "removed_ids": [
+          "fx-data_analyst-0013"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0051",
+        "kept_id": "fx-data_analyst-0051",
+        "removed_ids": [
+          "fx-data_analyst-0051"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0055",
+        "kept_id": "fx-data_analyst-0055",
+        "removed_ids": [
+          "fx-data_analyst-0055"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0076",
+        "kept_id": "fx-data_analyst-0076",
+        "removed_ids": [
+          "fx-data_analyst-0076"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0048",
+        "kept_id": "fx-data_analyst-0048",
+        "removed_ids": [
+          "fx-data_analyst-0048"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0046",
+        "kept_id": "fx-data_analyst-0046",
+        "removed_ids": [
+          "fx-data_analyst-0046"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0054",
+        "kept_id": "fx-data_analyst-0054",
+        "removed_ids": [
+          "fx-data_analyst-0054"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0047",
+        "kept_id": "fx-data_analyst-0047",
+        "removed_ids": [
+          "fx-data_analyst-0047"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0074",
+        "kept_id": "fx-data_analyst-0074",
+        "removed_ids": [
+          "fx-data_analyst-0074"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0037",
+        "kept_id": "fx-data_analyst-0037",
+        "removed_ids": [
+          "fx-data_analyst-0037"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0016",
+        "kept_id": "fx-data_analyst-0016",
+        "removed_ids": [
+          "fx-data_analyst-0016"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0025",
+        "kept_id": "fx-data_analyst-0025",
+        "removed_ids": [
+          "fx-data_analyst-0025"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0032",
+        "kept_id": "fx-data_analyst-0032",
+        "removed_ids": [
+          "fx-data_analyst-0032"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0073",
+        "kept_id": "fx-data_analyst-0073",
+        "removed_ids": [
+          "fx-data_analyst-0073"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0068",
+        "kept_id": "fx-data_analyst-0068",
+        "removed_ids": [
+          "fx-data_analyst-0068"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0007",
+        "kept_id": "fx-data_analyst-0007",
+        "removed_ids": [
+          "fx-data_analyst-0007"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0008",
+        "kept_id": "fx-data_analyst-0008",
+        "removed_ids": [
+          "fx-data_analyst-0008"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0023",
+        "kept_id": "fx-data_analyst-0023",
+        "removed_ids": [
+          "fx-data_analyst-0023"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0009",
+        "kept_id": "fx-data_analyst-0009",
+        "removed_ids": [
+          "fx-data_analyst-0009"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0044",
+        "kept_id": "fx-data_analyst-0044",
+        "removed_ids": [
+          "fx-data_analyst-0044"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0060",
+        "kept_id": "fx-data_analyst-0060",
+        "removed_ids": [
+          "fx-data_analyst-0060"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0062",
+        "kept_id": "fx-data_analyst-0062",
+        "removed_ids": [
+          "fx-data_analyst-0062"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0006",
+        "kept_id": "fx-data_analyst-0006",
+        "removed_ids": [
+          "fx-data_analyst-0006"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0059",
+        "kept_id": "fx-data_analyst-0059",
+        "removed_ids": [
+          "fx-data_analyst-0059"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0040",
+        "kept_id": "fx-data_analyst-0040",
+        "removed_ids": [
+          "fx-data_analyst-0040"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0042",
+        "kept_id": "fx-data_analyst-0042",
+        "removed_ids": [
+          "fx-data_analyst-0042"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0035",
+        "kept_id": "fx-data_analyst-0035",
+        "removed_ids": [
+          "fx-data_analyst-0035"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0045",
+        "kept_id": "fx-data_analyst-0045",
+        "removed_ids": [
+          "fx-data_analyst-0045"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0075",
+        "kept_id": "fx-data_analyst-0075",
+        "removed_ids": [
+          "fx-data_analyst-0075"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0001",
+        "kept_id": "fx-data_analyst-0001",
+        "removed_ids": [
+          "fx-data_analyst-0001"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0027",
+        "kept_id": "fx-data_analyst-0027",
+        "removed_ids": [
+          "fx-data_analyst-0027"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0036",
+        "kept_id": "fx-data_analyst-0036",
+        "removed_ids": [
+          "fx-data_analyst-0036"
+        ],
+        "reason": "same source id"
+      },
+      {
+        "key": "fixture:fx-data_analyst-0006",
+        "kept_id": "fx-data_analyst-0006",
+        "removed_ids": [
+          "fx-data_analyst-0006"
+        ],
+        "reason": "same source id"
+      }
+    ],
+    "fuzzy_merges": 0
+  },
+  "tool_calls": [
+    {
+      "query": "Data Analyst",
+      "location": "Bengaluru, India",
+      "page": 1,
+      "ok": true,
+      "returned": 50,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 6,
+      "fallback": false
+    },
+    {
+      "query": "Business Data Analyst",
+      "location": "Bengaluru, India",
+      "page": 1,
+      "ok": true,
+      "returned": 50,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Analytics Analyst",
+      "location": "Bengaluru, India",
+      "page": 1,
+      "ok": true,
+      "returned": 50,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Business Intelligence Analyst",
+      "location": "Bengaluru, India",
+      "page": 1,
+      "ok": true,
+      "returned": 49,
+      "total_available": 49,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Data Analytics Specialist",
+      "location": "Bengaluru, India",
+      "page": 1,
+      "ok": true,
+      "returned": 41,
+      "total_available": 41,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Data Analyst",
+      "location": "Bengaluru, India",
+      "page": 2,
+      "ok": true,
+      "returned": 2,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Business Data Analyst",
+      "location": "Bengaluru, India",
+      "page": 2,
+      "ok": true,
+      "returned": 2,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 4,
+      "fallback": false
+    },
+    {
+      "query": "Analytics Analyst",
+      "location": "Bengaluru, India",
+      "page": 2,
+      "ok": true,
+      "returned": 2,
+      "total_available": 52,
+      "cached": false,
+      "error": null,
+      "duration_ms": 5,
+      "fallback": false
+    },
+    {
+      "query": "Business Intelligence Analyst",
+      "location": "Bengaluru, India",
+      "page": 2,
+      "ok": true,
+      "returned": 0,
+      "total_available": 49,
+      "cached": false,
+      "error": null,
+      "duration_ms": 4,
+      "fallback": false
+    },
+    {
+      "query": "Data Analytics Specialist",
+      "location": "Bengaluru, India",
+      "page": 2,
+      "ok": true,
+      "returned": 0,
+      "total_available": 41,
+      "cached": false,
+      "error": null,
+      "duration_ms": 4,
+      "fallback": false
+    }
+  ],
+  "analysis": {
+    "batch_size": 50,
+    "batch_count": 2,
+    "batches": [
+      {
+        "batch_id": 0,
+        "analyzed": 50,
+        "posting_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49
+        ],
+        "llm_calls": 0,
+        "warnings": [],
+        "error": null
+      },
+      {
+        "batch_id": 1,
+        "analyzed": 2,
+        "posting_indices": [
+          50,
+          51
+        ],
+        "llm_calls": 0,
+        "warnings": [],
+        "error": null
+      }
+    ],
+    "capped": false,
+    "analyzed_indices": [
+      0,
+      1,
+      2,
+      3,
+      35,
+      36,
+      4,
+      5,
+      6,
+      7,
+      37,
+      38,
+      39,
+      40,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      41,
+      46,
+      47,
+      16,
+      17,
+      18,
+      42,
+      19,
+      20,
+      43,
+      48,
+      21,
+      22,
+      23,
+      24,
+      44,
+      49,
+      25,
+      26,
+      27,
+      28,
+      51,
+      29,
+      30,
+      31,
+      45,
+      32,
+      33,
+      50,
+      34
+    ]
+  },
+  "assumptions": [],
+  "warnings": [],
+  "counters": {
+    "llm_calls": 0,
+    "tool_calls": 10,
+    "batches": 2
+  },
+  "timings": {
+    "intake": 0.0,
+    "plan": 0.0,
+    "fetch_1": 0.1,
+    "dispatch": 0.0,
+    "batch_0": 0.402,
+    "batch_1": 0.162,
+    "merge": 0.282,
+    "write_brief": 0.002
+  },
+  "error": null,
+  "brief_id": "e1b6797ba3b9",
+  "outlook": "Hard to fill",
+  "config": {
+    "target_postings": 60,
+    "enough_threshold": 20,
+    "max_fetch_attempts": 3,
+    "max_tool_calls": 10,
+    "max_postings": 500,
+    "require_plan_approval": false
+  }
+}

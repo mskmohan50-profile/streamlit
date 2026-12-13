@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "brief_id": "e1b6797ba3b9",
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bengaluru, India",
+    "country_code": "in",
+    "currency": "INR",
+    "seniority": null,
+    "work_mode": null,
+    "details": "Hiring a Data Analyst in Bengaluru, India",
+    "raw_request": "Hiring a Data Analyst in Bengaluru, India",
+    "country": "India",
+    "searched_location": "Bengaluru, India"
+  },
+  "market": {
+    "relevant_postings": 52,
+    "analysed_postings": 52,
+    "unique_employers": 32,
+    "date_window_days": 30,
+    "median_salary": 1219068.25,
+    "currency": "INR",
+    "salary_period": "year",
+    "salary_disclosure_rate": 0.5769,
+    "top_skills": [
+      "Recruitment",
+      "SQL",
+      "Stakeholder Management",
+      "Dashboarding",
+      "Excel"
+    ]
+  },
+  "summary": "Bengaluru, India shows 52 relevant postings from 32 employers for Data Analyst, with 38% posted in the last 14 days. Disclosed pay centres at ₹12.2L (middle 50%: ₹11.0L-₹13.5L), with 58% of postings disclosing a salary. The most requested skills are Recruitment, SQL, Stakeholder Management; the demand-side outlook is hard to fill.",
+  "insights": [
+    {
+      "kind": "demand",
+      "text": "52 relevant postings from 32 employers were found in Bengaluru, India over the last 30 days; 20 (38%) were posted in the last 14 days, so the market is active.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 52 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    },
+    {
+      "kind": "compensation",
+      "text": "The disclosed annual band is ₹11.0L to ₹13.5L, with a median of ₹12.2L. 30 of 52 relevant postings (58%) disclose pay, so this reflects transparent employers rather than the whole market.",
+      "confidence": "high",
+      "confidence_rationale": "52 relevant postings and 26 salary data points; 58% disclose pay and the middle 50% is tight enough to share.",
+      "posting_count": 26,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0006",
+        "https://example-jobs.invalid/data_analyst/0059"
+      ]
+    },
+    {
+      "kind": "skills",
+      "text": "The most requested skills are Recruitment (52 postings, 100%), SQL (52 postings, 100%), Stakeholder Management (52 postings, 100%), Dashboarding (52 postings, 100%), Excel (36 postings, 69%). Counts are once per posting, with spelling variants merged.",
+      "confidence": "high",
+      "confidence_rationale": "52 relevant postings were scanned and the leading skill appears in 100% of them.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    },
+    {
+      "kind": "employers",
+      "text": "greenline energy is the most active employer with 3 posting(s) (6% of the sample); the top five employers account for 29% of demand, across 32 employers in total.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 52 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    },
+    {
+      "kind": "work_patterns",
+      "text": "Hybrid working arrangements dominate the sample (35 of 52 postings, 67%), based on language in the posting text.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 52 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    },
+    {
+      "kind": "recency",
+      "text": "48 of 52 postings (92%) signal senior/lead responsibility, and the median posting is 18 days old. This mix supports the hard to fill outlook.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 52 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    },
+    {
+      "kind": "data_quality",
+      "text": "Data quality is 90%. 194 duplicate posting(s) were removed before analysis. 4 salary outlier(s) were excluded.",
+      "confidence": "high",
+      "confidence_rationale": "This is a direct observation about the retrieved dataset and its coverage.",
+      "posting_count": 52,
+      "evidence_urls": [
+        "https://example-jobs.invalid/data_analyst/0015",
+        "https://example-jobs.invalid/data_analyst/0029",
+        "https://example-jobs.invalid/data_analyst/0070",
+        "https://example-jobs.invalid/data_analyst/0024"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band_text": "₹11.0L - ₹13.5L (median ₹12.2L, annual)",
+    "salary_min": 1097826.38,
+    "salary_median": 1219068.25,
+    "salary_max": 1354857.25,
+    "currency": "INR",
+    "period": "year",
+    "lead_skills": [
+      "Recruitment",
+      "SQL",
+      "Stakeholder Management",
+      "Dashboarding",
+      "Excel"
+    ],
+    "rationale": "Advertise ₹11.0L-₹13.5L annual, around a ₹12.2L median, and state the pay period. Only 58% of competing postings disclose pay, so transparency is a differentiator."
+  },
+  "hiring_outlook": "Hard to fill",
+  "outlook_reason": "52 relevant postings with 92% at senior/lead level point to strong demand for a scarce senior profile.",
+  "limitations": [
+    "Demand is inferred from live job postings, not from candidate supply; posting volume is a proxy for hiring difficulty.",
+    "Adzuna aggregates many boards, so the same vacancy can appear more than once and not every employer posts online.",
+    "Salaries are annualised full-time equivalents (2,080 hours/year, 260 days/year) and exclude bonus, equity and benefits."
+  ],
+  "methodology": "Confidence tags are rule-based. High requires at least 40 relevant postings (and, for pay, at least 20 salary data points, 30% disclosure and an IQR/median ratio <= 0.80). Medium requires at least 12 postings (and 6 salary data points for pay). Everything else is Low. Salary is annualised to a full-time equivalent (2,080 hours / 260 days) and uses employer-disclosed pay where available. The hiring outlook is a demand-side proxy based on posting volume, employer breadth, seniority mix and concentration; candidate supply is not observed.",
+  "sources": [
+    {
+      "title": "Senior Data Analyst",
+      "company": "Greenline Energy",
+      "url": "https://example-jobs.invalid/data_analyst/0015"
+    },
+    {
+      "title": "Senior Data Analyst",
+      "company": "Nimbus Analytics",
+      "url": "https://example-jobs.invalid/data_analyst/0029"
+    },
+    {
+      "title": "Business Data Analyst",
+      "company": "Aster Digital",
+      "url": "https://example-jobs.invalid/data_analyst/0070"
+    },
+    {
+      "title": "Data Analyst",
+      "company": "Hill Country Software",
+      "url": "https://example-jobs.invalid/data_analyst/0024"
+    },
+    {
+      "title": "Analytics Analyst",
+      "company": "TalentBridge Solutions",
+      "url": "https://example-jobs.invalid/data_analyst/0006"
+    }
+  ],
+  "run_notes": {
+    "questions": [],
+    "postings_fetched": 246,
+    "postings_relevant": 52,
+    "postings_analysed": 52,
+    "duplicates_removed": 194,
+    "fetch_attempts": 1,
+    "search_queries": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Analytics Analyst",
+      "Business Intelligence Analyst",
+      "Data Analytics Specialist"
+    ],
+    "broaden_actions": [],
+    "assumptions": [],
+    "warnings": [
+      "194 duplicate posting(s) were removed before analysis.",
+      "4 salary outlier(s) were excluded.",
+      "Some pay figures are model estimates, not employer disclosures."
+    ],
+    "data_source": "fixture (synthetic)",
+    "llm_provider": "heuristic",
+    "llm_model": "deterministic-rules-v1",
+    "mode": "fixture",
+    "generated_at": "2026-12-13T13:17:27.408307Z",
+    "duration_seconds": 0.8,
+    "llm_calls": 0,
+    "tool_calls": 10
+  }
+}

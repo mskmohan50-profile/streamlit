@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "brief_id": "e52e67802fc5",
+  "request": {
+    "role": "Software Engineer",
+    "location": "Austin, TX",
+    "country_code": "us",
+    "currency": "USD",
+    "seniority": "Any level",
+    "work_mode": null,
+    "details": "I need an Engineer in Texas.",
+    "raw_request": "I need an Engineer in Texas.",
+    "country": "United States",
+    "searched_location": "Texas"
+  },
+  "market": {
+    "relevant_postings": 57,
+    "analysed_postings": 57,
+    "unique_employers": 28,
+    "date_window_days": 60,
+    "median_salary": 137043.0,
+    "currency": "USD",
+    "salary_period": "year",
+    "salary_disclosure_rate": 0.4737,
+    "top_skills": [
+      "Python",
+      "JavaScript",
+      "Git",
+      "SQL",
+      "Agile"
+    ]
+  },
+  "summary": "Texas shows 57 relevant postings from 28 employers for Software Engineer, with 30% posted in the last 14 days. Disclosed pay centres at $137k (middle 50%: $132k-$139k), with 47% of postings disclosing a salary. The most requested skills are Python, JavaScript, Git; the demand-side outlook is competitive.",
+  "insights": [
+    {
+      "kind": "demand",
+      "text": "57 relevant postings from 28 employers were found in Texas over the last 60 days; 17 (30%) were posted in the last 14 days, so the market is active.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 57 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    },
+    {
+      "kind": "compensation",
+      "text": "The disclosed annual salary band is $132k to $139k, with a median of $137k. 27 of 57 relevant postings (47%) disclose pay, so the band reflects transparent employers rather than the whole market.",
+      "confidence": "high",
+      "confidence_rationale": "57 relevant postings and 23 salary data points; 47% disclose pay and the middle 50% is tight enough to share.",
+      "posting_count": 23,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0015",
+        "https://example-jobs.invalid/engineer_texas/0022"
+      ]
+    },
+    {
+      "kind": "skills",
+      "text": "The most requested skills are Python (40 postings, 70%), JavaScript (37 postings, 65%), Git (36 postings, 63%), SQL (33 postings, 58%), Agile (28 postings, 49%). Counts are once per posting, with spelling variants merged.",
+      "confidence": "high",
+      "confidence_rationale": "57 relevant postings were scanned and the leading skill appears in 70% of them.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    },
+    {
+      "kind": "employers",
+      "text": "saffron retail is the most active employer with 5 posting(s) (9% of the sample); the top five employers account for 35% of demand, across 28 employers in total.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 57 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    },
+    {
+      "kind": "work_patterns",
+      "text": "Onsite working arrangements dominate the sample (40 of 57 postings, 70%), based on language in the posting text.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 57 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    },
+    {
+      "kind": "recency",
+      "text": "8 of 57 postings (14%) signal senior/lead responsibility, and the median posting is 29 days old. This mix supports the competitive outlook.",
+      "confidence": "high",
+      "confidence_rationale": "Based on 57 relevant postings, above the 40-posting high-confidence threshold.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    },
+    {
+      "kind": "data_quality",
+      "text": "Data quality is 90%. 175 duplicate posting(s) were removed before analysis. 4 salary outlier(s) were excluded.",
+      "confidence": "high",
+      "confidence_rationale": "This is a direct observation about the retrieved dataset and its coverage.",
+      "posting_count": 57,
+      "evidence_urls": [
+        "https://example-jobs.invalid/engineer_texas/0014",
+        "https://example-jobs.invalid/engineer_texas/0021",
+        "https://example-jobs.invalid/engineer_texas/0013",
+        "https://example-jobs.invalid/engineer_texas/0025"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "salary_band_text": "$132k - $139k (median $137k, annual)",
+    "salary_min": 131961.5,
+    "salary_median": 137043.0,
+    "salary_max": 139060.5,
+    "currency": "USD",
+    "period": "year",
+    "lead_skills": [
+      "Python",
+      "JavaScript",
+      "Git",
+      "SQL",
+      "Agile"
+    ],
+    "rationale": "Use $132k-$139k as the advertised band around a $137k median, and state the pay period and currency."
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "57 relevant postings from 28 employers mean multiple companies are hiring the same profile, so pay and ad quality will matter.",
+  "limitations": [
+    "Demand is inferred from live job postings, not from candidate supply; posting volume is a proxy for hiring difficulty.",
+    "Adzuna aggregates many boards, so the same vacancy can appear more than once and not every employer posts online.",
+    "Salaries are annualised full-time equivalents (2,080 hours/year, 260 days/year) and exclude bonus, equity and benefits."
+  ],
+  "methodology": "Confidence tags are rule-based. High requires at least 40 relevant postings (and, for pay, at least 20 salary data points, 30% disclosure and an IQR/median ratio <= 0.80). Medium requires at least 12 postings (and 6 salary data points for pay). Everything else is Low. Salary is annualised to a full-time equivalent (2,080 hours / 260 days) and uses employer-disclosed pay where available. The hiring outlook is a demand-side proxy based on posting volume, employer breadth, seniority mix and concentration; candidate supply is not observed.",
+  "sources": [
+    {
+      "title": "Software Engineer",
+      "company": "Orbit Fintech",
+      "url": "https://example-jobs.invalid/engineer_texas/0014"
+    },
+    {
+      "title": "Software Developer",
+      "company": "Hill Country Software",
+      "url": "https://example-jobs.invalid/engineer_texas/0021"
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Saffron Retail Group",
+      "url": "https://example-jobs.invalid/engineer_texas/0013"
+    },
+    {
+      "title": "Backend Developer",
+      "company": "Helix Biotech",
+      "url": "https://example-jobs.invalid/engineer_texas/0025"
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Rio Data Co",
+      "url": "https://example-jobs.invalid/engineer_texas/0015"
+    }
+  ],
+  "run_notes": {
+    "questions": [
+      {
+        "question_id": "role_scope",
+        "field": "role",
+        "question": "Which kind of engineer is this role?",
+        "answer": "Software engineer"
+      },
+      {
+        "question_id": "location_scope",
+        "field": "location",
+        "question": "Should I search all of Texas, or a specific metro?",
+        "answer": "Austin metro"
+      },
+      {
+        "question_id": "seniority_scope",
+        "field": "seniority",
+        "question": "What seniority should the search target?",
+        "answer": "Any level"
+      }
+    ],
+    "postings_fetched": 253,
+    "postings_relevant": 57,
+    "postings_analysed": 57,
+    "duplicates_removed": 175,
+    "fetch_attempts": 2,
+    "search_queries": [
+      "Software Engineer",
+      "Software Developer",
+      "Backend Developer",
+      "Full Stack Engineer",
+      "Application Developer",
+      "Software Engineer Specialist"
+    ],
+    "broaden_actions": [
+      "Widened to 60 days and Texas"
+    ],
+    "assumptions": [
+      "Widened to 60 days and Texas",
+      "Broadening round 1: widened the date window to 60 days and the location to 'Texas'."
+    ],
+    "warnings": [
+      "175 duplicate posting(s) were removed before analysis.",
+      "4 salary outlier(s) were excluded.",
+      "Some pay figures are model estimates, not employer disclosures."
+    ],
+    "data_source": "fixture (synthetic)",
+    "llm_provider": "heuristic",
+    "llm_model": "deterministic-rules-v1",
+    "mode": "fixture",
+    "generated_at": "2026-12-13T13:17:36.927782Z",
+    "duration_seconds": 0.75,
+    "llm_calls": 0,
+    "tool_calls": 16
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "asked": [
+    {
+      "question_id": "role_scope",
+      "field": "role",
+      "question": "Which kind of engineer is this role?",
+      "answer": "Software engineer"
+    },
+    {
+      "question_id": "location_scope",
+      "field": "location",
+      "question": "Should I search all of Texas, or a specific metro?",
+      "answer": "Austin metro"
+    },
+    {
+      "question_id": "seniority_scope",
+      "field": "seniority",
+      "question": "What seniority should the search target?",
+      "answer": "Any level"
+    }
+  ],
+  "pending": [],
+  "rounds": 1
+}
