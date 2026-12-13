@@ -19,6 +19,7 @@ from talent_scout.cli import (
     request_from_args,
     settings_from_args,
 )
+from talent_scout.config import Settings
 from talent_scout.models import ClarifyingQuestion, HiringRequest
 from talent_scout.output import render_transcript, write_artifacts
 from talent_scout.runner import ScoutRunner
@@ -315,3 +316,10 @@ def test_cli_plan_rejection_returns_cancelled(
     run_record = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
     assert run_record["config"]["require_plan_approval"] is True
     assert run_record["status"] == "completed"
+
+
+def test_blank_fallback_provider_env_is_none(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("TALENT_SCOUT_LLM_FALLBACK_PROVIDER=\n", encoding="utf-8")
+    settings = Settings(_env_file=env_file)
+    assert settings.talent_scout_llm_fallback_provider is None

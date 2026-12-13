@@ -129,7 +129,7 @@ src/talent_scout/
   config.py                environment-driven Settings
   cli.py / request_text.py CLI and free-text request parsing
 app/streamlit_app.py       browser UI (also reachable via root streamlit_app.py)
-tests/                     139 offline tests
+tests/                    140 offline tests
 samples/                   two complete runs + reproduction commands
 docs/                      write-up, architecture, demo script
 ```

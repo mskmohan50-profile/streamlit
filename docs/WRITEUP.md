@@ -35,7 +35,7 @@ as a demand-side proxy; supply is explicitly not observed.
 A clear request and an ambiguous request are checked in as complete runs under `samples/`,
 each with request, questions/answers, brief JSON/Markdown, run record and transcript. The
 ambiguous run demonstrates the interrupt, scripted answers, a metro search that is too thin,
-and a broaden retry to the state level. 139 offline tests cover parsing/geography, salary
+and a broaden retry to the state level. 140 offline tests cover parsing/geography, salary
 normalisation/outliers, skill merging, dedupe/relevance, confidence/outlook, the Adzuna
 client (mock transport, retries, cache, circuit breaker), the tool contract and both loops,
 structured-output retry/fallback, all graph branches (batching >200 postings, cap, plan

@@ -69,6 +69,13 @@ class Settings(BaseSettings):
             return value.strip().lower()
         return value
 
+    @field_validator("talent_scout_llm_fallback_provider", mode="before")
+    @classmethod
+    def _blank_fallback_provider(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @field_validator("adzuna_country")
     @classmethod
     def _normalise_country(cls, value: str) -> str:

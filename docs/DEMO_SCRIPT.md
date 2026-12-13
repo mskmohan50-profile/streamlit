@@ -10,7 +10,7 @@ Every command below is deterministic, so the numbers in the "expected" lines wil
 python -m venv .venv                 # once
 .venv\Scripts\activate               # Windows; macOS/Linux: . .venv/bin/activate
 pip install -e ".[ui,dev]"           # once
-pytest -q                            # optional: 139 offline tests
+pytest -q                            # optional: 140 offline tests
 ```
 
 Open two terminals in the repo:
@@ -139,7 +139,7 @@ In **Terminal B** (already running `streamlit run streamlit_app.py`), in the bro
 > Google. The client retries rate limits and serves stale cache; malformed structured output
 > retries and can fall back to a second model; any failed node ends in a readable `failed`
 > state instead of a stack trace. The brief JSON is the API contract; the run record makes it
-> auditable. Tests: 139, fully offline."
+> auditable. Tests: 140, fully offline."
 
 ---
 
