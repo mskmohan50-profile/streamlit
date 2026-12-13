@@ -109,32 +109,10 @@ The UI keeps the runner in `st.session_state`, so an `interrupt()` pause survive
 It offers clarification forms, plan approve/edit/reject, brief tabs, downloads, artifact
 saving, transcript and run record. Requires no keys in fixture/heuristic mode.
 
----
+The configuration sidebar starts collapsed to keep the brief full-width. Open it to switch
+between the **Aurora**, **Midnight** and **Parchment** palettes, change the reasoning engine
+or data source, and load the clear/ambiguous samples. Theme changes apply live on rerun.
 
-## Project layout
-
-```
-src/talent_scout/
-  graph.py                 compiled StateGraph, routing, interrupts, Send fan-out
-  runner.py                checkpointer/thread-aware API used by CLI, UI, tests
-  models.py                Pydantic schemas + JSON-safe LangGraph state
-  tools.py                 @tool search_jobs + bounded tool-calling loops
-  jobs.py                  Adzuna client: retries, cache, stale fallback, breaker
-  cache.py                 small atomic disk cache
-  analysis/                salary, skills, metrics (the numeric source of truth)
-  providers/               heuristic + LLM backends, structured-output wrapper
-  heuristics.py            deterministic intake, planning, clarification, drafts
-  brief.py                 numeric grounding and final MarketBrief assembly
-  render.py / output.py    Markdown rendering + six-file artifact bundles
-  config.py                environment-driven Settings
-  cli.py / request_text.py CLI and free-text request parsing
-app/streamlit_app.py       browser UI (also reachable via root streamlit_app.py)
-tests/                    140 offline tests
-samples/                   two complete runs + reproduction commands
-docs/                      write-up, architecture, demo script
-```
-
----
 
 ## Quality checks
 
@@ -155,7 +133,6 @@ structured-output code paths. No test needs a key.
 
 - [One-page write-up](docs/WRITEUP.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [2–3 minute demo walkthrough](docs/DEMO_SCRIPT.md)
 - [Sample runs](samples/README.md)
 
 ## Limitations

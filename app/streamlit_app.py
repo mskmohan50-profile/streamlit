@@ -1,21 +1,11 @@
-"""Streamlit UI for Talent Market Scout.
-
-Run with::
-
-    streamlit run streamlit_app.py
-
-The app keeps the compiled graph and its in-memory checkpointer in
-``st.session_state``. That is what makes the clarification and plan-approval
-pauses resumable across Streamlit reruns without re-running earlier nodes.
-"""
-
 from __future__ import annotations
 
 import contextlib
 import html
 import json
 from pathlib import Path
-from typing import Any
+from string import Template
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 import streamlit as st
@@ -28,13 +18,16 @@ from talent_scout.runner import ScoutRunner
 
 CLEAR_SAMPLE = "Hiring a Data Analyst in Bengaluru, India"
 AMBIGUOUS_SAMPLE = "We need an Engineer in Texas"
-PROVIDER_OPTIONS = {
+ProviderName = Literal["heuristic", "openai", "anthropic", "google"]
+DataModeName = Literal["fixture", "live", "auto"]
+
+PROVIDER_OPTIONS: dict[str, ProviderName] = {
     "heuristic (offline)": "heuristic",
     "openai": "openai",
     "anthropic": "anthropic",
     "google": "google",
 }
-MODEL_DEFAULTS = {
+MODEL_DEFAULTS: dict[ProviderName, str] = {
     "heuristic": "deterministic-rules-v1",
     "openai": "gpt-4.1-mini",
     "anthropic": "claude-3-5-haiku-latest",
@@ -42,195 +35,543 @@ MODEL_DEFAULTS = {
 }
 
 
-def _inject_styles() -> None:
-    """White canvas, navy sidebar, blue actions and rounded cards."""
-    st.markdown(
-        """
-<style>
-:root {
-  --ts-navy: #0b1f3a;
-  --ts-navy-2: #12305c;
-  --ts-blue: #2563eb;
-  --ts-blue-dark: #1d4ed8;
-  --ts-ink: #0f172a;
-  --ts-muted: #64748b;
-  --ts-line: #e2e8f0;
+THEMES: dict[str, dict[str, str]] = {
+    "Purple": {
+        "bg": "#fdf3ee",
+        "bg_2": "#f8ebe3",
+        "surface": "#ffffff",
+        "surface_2": "#fff8f4",
+        "sidebar": "#000000",
+        "sidebar_2": "#0a0a0c",
+        "accent": "#a78bfa",
+        "accent_dark": "#7c4dff",
+        "accent_soft": "#efe6ff",
+        "accent_line": "#d3bdff",
+        "accent_rgb": "167, 139, 250",
+        "mint": "#8fe3a7",
+        "ink": "#0a0a0a",
+        "muted": "#6b6b73",
+        "line": "#0a0a0a",
+        "glow": "rgba(167, 139, 250, 0.0)",
+        "shadow_rgb": "0, 0, 0",
+    },
+    "Green": {
+        "bg": "#f3f8f1",
+        "bg_2": "#e9f2e6",
+        "surface": "#ffffff",
+        "surface_2": "#f8fcf6",
+        "sidebar": "#000000",
+        "sidebar_2": "#0a0c0a",
+        "accent": "#86e3a0",
+        "accent_dark": "#2f9e5a",
+        "accent_soft": "#e6f9ec",
+        "accent_line": "#b5eec7",
+        "accent_rgb": "134, 227, 160",
+        "mint": "#a78bfa",
+        "ink": "#0a0a0a",
+        "muted": "#66706a",
+        "line": "#0a0a0a",
+        "glow": "rgba(134, 227, 160, 0.0)",
+        "shadow_rgb": "0, 0, 0",
+    },
+    "Amber": {
+        "bg": "#fdf6e9",
+        "bg_2": "#f8ecd4",
+        "surface": "#ffffff",
+        "surface_2": "#fffaf0",
+        "sidebar": "#000000",
+        "sidebar_2": "#0c0a07",
+        "accent": "#fbbf24",
+        "accent_dark": "#b45309",
+        "accent_soft": "#fff3d1",
+        "accent_line": "#f6d98a",
+        "accent_rgb": "251, 191, 36",
+        "mint": "#8fe3a7",
+        "ink": "#0a0a0a",
+        "muted": "#716a5c",
+        "line": "#0a0a0a",
+        "glow": "rgba(251, 191, 36, 0.0)",
+        "shadow_rgb": "0, 0, 0",
+    },
 }
 
-html, body, .stApp {
-  background: #ffffff;
-  color: var(--ts-ink);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+DEFAULT_THEME = "Purple"
+
+HERO_HTML = """
+<section class="ts-hero">
+  <div class="ts-eyebrow">Human-in-the-loop market research</div>
+  <h1>Talent Market Scout</h1>
+  <p>
+    Turn a hiring request into an evidence-backed talent market brief. The agent pauses
+    for clarification and plan approval, then grounds every number in retrieved postings.
+  </p>
+  <span class="ts-hero-pill">● Live theme · switch palette from Configuration</span>
+</section>
+"""
+
+
+def _inject_styles(theme: str) -> None:
+    """Apply the selected live theme to every surface in the app."""
+    palette = THEMES.get(theme, THEMES[DEFAULT_THEME])
+    css = Template(
+        """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ts-bg: $bg;
+  --ts-bg-2: $bg_2;
+  --ts-surface: $surface;
+  --ts-surface-2: $surface_2;
+  --ts-sidebar: $sidebar;
+  --ts-sidebar-2: $sidebar_2;
+  --ts-accent: $accent;
+  --ts-accent-dark: $accent_dark;
+  --ts-accent-soft: $accent_soft;
+  --ts-accent-line: $accent_line;
+  --ts-accent-rgb: $accent_rgb;
+  --ts-mint: $mint;
+  --ts-ink: $ink;
+  --ts-muted: $muted;
+  --ts-line: $line;
+  --ts-glow: $glow;
+  --ts-shadow-rgb: $shadow_rgb;
+  --ts-border: 1.5px solid $ink;
 }
+
+html, body, .stApp,
+.stApp button, .stApp input, .stApp textarea,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp [data-testid="stMarkdownContainer"] {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+html, body, .stApp {
+  background-color: var(--ts-bg);
+  color: var(--ts-ink);
+}
+.stApp {
+  background-image:
+    radial-gradient(900px 480px at 100% -10%, rgba(var(--ts-accent-rgb), 0.40), transparent 65%),
+    radial-gradient(800px 420px at -5% -8%, rgba(253, 224, 71, 0.36), transparent 62%),
+    radial-gradient(rgba(10, 10, 10, 0.11) 1px, transparent 1.3px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+}
+
+/* Main-area text always readable, even in OS dark mode */
+.block-container,
+.block-container p,
+.block-container li,
+.block-container label,
+.block-container [data-testid="stMarkdownContainer"],
+.block-container [data-testid="stWidgetLabel"] {
+  color: var(--ts-ink);
+}
+.block-container [data-testid="stCaptionContainer"],
+.block-container small { color: var(--ts-muted) !important; }
+.block-container input,
+.block-container textarea,
+.block-container [data-baseweb="select"] > div {
+  background: var(--ts-surface) !important;
+  color: var(--ts-ink) !important;
+  border: var(--ts-border) !important;
+  border-radius: 0 !important;
+}
+.block-container input:focus,
+.block-container textarea:focus,
+.block-container [data-baseweb="select"] > div:focus-within {
+  box-shadow: 3px 3px 0 var(--ts-accent) !important;
+}
+
+/* Top bar: flat with a black rule, like the reference */
 [data-testid="stHeader"] {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--ts-bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: var(--ts-border);
 }
 .block-container {
-  max-width: 1180px;
-  padding-top: 2rem;
+  max-width: 1240px;
+  padding-top: 4.5rem;
   padding-bottom: 4rem;
 }
 
-/* Navy sidebar */
+/* ---------- Sidebar: light themed panel ---------- */
 section[data-testid="stSidebar"] {
-  background: linear-gradient(180deg, var(--ts-navy) 0%, var(--ts-navy-2) 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--ts-accent-soft);
+  background-image:
+    radial-gradient(440px 340px at 0% 100%, rgba(var(--ts-accent-rgb), 0.50), transparent 70%),
+    radial-gradient(rgba(10, 10, 10, 0.10) 1px, transparent 1.3px);
+  background-size: auto, 20px 20px;
+  border-right: var(--ts-border);
 }
-section[data-testid="stSidebar"] * { color: #eaf1fb; }
+section[data-testid="stSidebar"] > div { background: transparent !important; }
+section[data-testid="stSidebar"] * { color: var(--ts-ink); }
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3,
-section[data-testid="stSidebar"] strong { color: #ffffff; }
+section[data-testid="stSidebar"] strong { color: var(--ts-ink); }
 section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-section[data-testid="stSidebar"] small { color: #b9c8de !important; }
-section[data-testid="stSidebar"] label { color: #dbe6f6 !important; }
-section[data-testid="stSidebar"] hr { border-color: rgba(255, 255, 255, 0.14); }
-section[data-testid="stSidebar"] input,
-section[data-testid="stSidebar"] textarea,
-section[data-testid="stSidebar"] [data-baseweb="select"] > div,
-section[data-testid="stSidebar"] [data-baseweb="select"] * {
-  color: var(--ts-ink) !important;
-}
+section[data-testid="stSidebar"] small { color: var(--ts-muted) !important; }
+section[data-testid="stSidebar"] label { color: var(--ts-ink) !important; font-weight: 700; }
+section[data-testid="stSidebar"] hr { border-color: rgba(10, 10, 10, 0.22); }
 section[data-testid="stSidebar"] input,
 section[data-testid="stSidebar"] textarea,
 section[data-testid="stSidebar"] [data-baseweb="select"] > div {
-  background: #ffffff !important;
-  border-radius: 10px !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  background-color: #ffffff !important;
+  border: var(--ts-border) !important;
+  border-radius: 0 !important;
+  min-height: 2.4rem;
 }
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] textarea,
+section[data-testid="stSidebar"] [data-baseweb="select"] * { color: var(--ts-ink) !important; }
 section[data-testid="stSidebar"] input::placeholder,
-section[data-testid="stSidebar"] textarea::placeholder { color: #94a3b8 !important; }
+section[data-testid="stSidebar"] textarea::placeholder { color: #8a8a93 !important; }
+section[data-testid="stSidebar"] input:focus,
+section[data-testid="stSidebar"] textarea:focus,
+section[data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within {
+  box-shadow: 3px 3px 0 var(--ts-ink) !important;
+}
+section[data-testid="stSidebar"] [data-testid="stCheckbox"] svg { color: var(--ts-accent-dark) !important; }
+section[data-testid="stSidebar"] [data-baseweb="radio"] div[aria-checked="true"] {
+  border-color: var(--ts-ink) !important;
+  background-color: var(--ts-accent) !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stExpander"] details {
+  background: rgba(255, 255, 255, 0.6);
+  border: var(--ts-border);
+  border-radius: 0;
+}
 section[data-testid="stSidebar"] .stButton > button {
   width: 100%;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-weight: 600;
+  border-radius: 0;
+  border: var(--ts-border);
+  background: #ffffff;
+  font-weight: 700;
+  min-height: 2.35rem;
 }
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stButton > button * { color: var(--ts-ink) !important; }
 section[data-testid="stSidebar"] .stButton > button:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #ffffff;
+  background: #ffffff;
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--ts-ink);
+}
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+  background: var(--ts-accent);
 }
 
-/* Blue primary actions */
+/* Dropdown arrow: an opaque tile laid over the right edge of every select box.
+   It hides whatever Streamlit draws there and shows a themed chevron. */
+section[data-testid="stSidebar"] [data-baseweb="select"],
+.block-container [data-baseweb="select"] { position: relative; }
+section[data-testid="stSidebar"] [data-baseweb="select"] svg,
+.block-container [data-baseweb="select"] svg { display: none !important; }
+section[data-testid="stSidebar"] [data-baseweb="select"]::after,
+.block-container [data-baseweb="select"]::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  right: 1.5px;
+  bottom: 1.5px;
+  width: 38px;
+  background-color: #ffffff;
+  border-left: var(--ts-border);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23$arrow' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Sidebar toggle always clearly visible */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button {
+  background: var(--ts-accent) !important;
+  border: var(--ts-border) !important;
+  border-radius: 0 !important;
+}
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="stSidebarCollapsedControl"] *,
+[data-testid="stSidebarCollapseButton"] * {
+  color: var(--ts-ink) !important;
+  fill: var(--ts-ink) !important;
+}
+
+/* Sidebar brand and grouped control labels */
+.ts-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0.3rem 0 0.9rem;
+}
+.ts-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--ts-accent);
+  border: var(--ts-border);
+  color: var(--ts-ink) !important;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.ts-brand-name {
+  color: var(--ts-ink) !important;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ts-brand-sub {
+  color: #55555f !important;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ts-side-label {
+  color: #3d3d46 !important;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 1.1rem 0 0.3rem;
+}
+
+/* ---------- Hero ---------- */
+.ts-hero { padding: 1rem 0 0.6rem; }
+.ts-eyebrow {
+  display: inline-block;
+  background: var(--ts-ink);
+  color: #ffffff !important;
+  padding: 5px 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ts-hero h1 {
+  color: var(--ts-ink);
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 0.3rem 0 0.5rem;
+}
+.ts-hero p {
+  max-width: 760px;
+  color: var(--ts-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.ts-hero .ts-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0.9rem;
+  padding: 4px 12px;
+  border: var(--ts-border);
+  background: var(--ts-accent);
+  color: var(--ts-ink) !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Live configuration chips */
+.ts-config { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.3rem 0 1.2rem; }
+.ts-chip {
+  padding: 4px 12px;
+  background: var(--ts-surface);
+  border: var(--ts-border);
+  color: var(--ts-muted) !important;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.ts-chip b { color: var(--ts-ink); font-weight: 800; margin-left: 4px; }
+
+/* ---------- Buttons ---------- */
 .stButton > button[kind="primary"],
 .stFormSubmitButton > button[kind="primary"],
 button[data-testid="stBaseButton-primary"] {
-  background: linear-gradient(180deg, var(--ts-blue), var(--ts-blue-dark));
-  border: 1px solid var(--ts-blue-dark);
-  color: #ffffff;
-  border-radius: 10px;
-  font-weight: 650;
-  padding: 0.55rem 1.1rem;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  background: var(--ts-accent);
+  border: var(--ts-border);
+  border-radius: 0;
+  font-weight: 700;
+  min-height: 2.6rem;
+  padding: 0.5rem 1.2rem;
+  box-shadow: none;
 }
+.stButton > button[kind="primary"],
+.stButton > button[kind="primary"] *,
+.stFormSubmitButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"] *,
+button[data-testid="stBaseButton-primary"] *,
+button[data-testid="stBaseButton-primary"] { color: var(--ts-ink) !important; }
 .stButton > button[kind="primary"]:hover,
 .stFormSubmitButton > button[kind="primary"]:hover,
 button[data-testid="stBaseButton-primary"]:hover {
-  background: var(--ts-blue-dark);
-  border-color: var(--ts-blue-dark);
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  background: var(--ts-accent);
+  border: var(--ts-border);
+  box-shadow: 4px 4px 0 var(--ts-ink);
+  transform: translate(-2px, -2px);
 }
 
-/* Quiet secondary actions */
 .stButton > button[kind="secondary"],
+.stFormSubmitButton > button[kind="secondary"],
 .stDownloadButton > button {
-  background: #ffffff;
-  border: 1px solid var(--ts-line);
-  border-radius: 10px;
-  color: var(--ts-ink);
-  font-weight: 600;
+  background: var(--ts-surface);
+  border: var(--ts-border);
+  border-radius: 0;
+  font-weight: 700;
+  min-height: 2.5rem;
 }
+.stButton > button[kind="secondary"],
+.stButton > button[kind="secondary"] *,
+.stFormSubmitButton > button[kind="secondary"] *,
+.stDownloadButton > button,
+.stDownloadButton > button * { color: var(--ts-ink) !important; }
 .stButton > button[kind="secondary"]:hover,
+.stFormSubmitButton > button[kind="secondary"]:hover,
 .stDownloadButton > button:hover {
-  border-color: #93c5fd;
-  color: var(--ts-blue-dark);
+  border: var(--ts-border);
+  box-shadow: 4px 4px 0 var(--ts-ink);
+  transform: translate(-2px, -2px);
 }
 
-/* Rounded bordered containers become cards */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-  background: #ffffff;
-  border: 1px solid var(--ts-line) !important;
-  border-radius: 18px !important;
-  padding: 1rem 1.15rem !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+/* ---------- Cards, forms, expanders ---------- */
+.block-container div[data-testid="stVerticalBlockBorderWrapper"],
+.block-container div[data-testid="stForm"],
+.block-container div[data-testid="stExpander"] details {
+  background: var(--ts-surface);
+  border: var(--ts-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none;
 }
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+.block-container div[data-testid="stVerticalBlockBorderWrapper"] {
+  padding: 1.05rem 1.2rem !important;
+}
+.block-container div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+  box-shadow: 4px 4px 0 var(--ts-ink);
 }
 
-/* Metric cards */
+/* Metric tiles */
 div[data-testid="stMetric"] {
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
-  border: 1px solid var(--ts-line);
-  border-radius: 16px;
+  background: var(--ts-surface);
+  border: var(--ts-border);
+  border-radius: 0;
   padding: 1rem 1.1rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-div[data-testid="stMetric"] label { color: var(--ts-muted); font-weight: 600; }
-div[data-testid="stMetricValue"] { color: var(--ts-navy); font-weight: 750; }
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] { color: var(--ts-muted); font-weight: 600; }
+div[data-testid="stMetricValue"] { color: var(--ts-ink); font-weight: 800; }
 
-/* Tabs */
-button[data-baseweb="tab"] { border-radius: 10px 10px 0 0; font-weight: 600; }
-button[data-baseweb="tab"][aria-selected="true"] { color: var(--ts-blue); }
-div[data-baseweb="tab-highlight"] { background-color: var(--ts-blue); }
+/* ---------- Tabs: black active pill like "All Tasks" ---------- */
+div[data-baseweb="tab-list"] {
+  gap: 8px;
+  width: fit-content;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+button[data-baseweb="tab"] {
+  height: auto;
+  padding: 0.5rem 1.1rem;
+  border-radius: 0;
+  font-weight: 700;
+  background: transparent;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+  background: #000000;
+  box-shadow: none;
+}
+button[data-baseweb="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] * { color: #ffffff !important; }
+button[data-baseweb="tab"][aria-selected="false"] * { color: var(--ts-ink) !important; }
+div[data-baseweb="tab-highlight"],
+div[data-baseweb="tab-border"] { display: none !important; }
 
-/* Job posting cards */
+/* ---------- Job posting cards ---------- */
 .ts-job-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin: 0.5rem 0 1.5rem;
 }
 a.ts-job-card, div.ts-job-card {
   display: flex;
   flex-direction: column;
   min-height: 132px;
-  background: #ffffff;
-  border: 1px solid var(--ts-line);
-  border-radius: 16px;
+  background: var(--ts-surface);
+  border: var(--ts-border);
+  border-radius: 0;
   padding: 16px 16px 14px;
   text-decoration: none !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 a.ts-job-card:hover {
-  transform: translateY(-2px);
-  border-color: #93c5fd;
-  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.13);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ts-ink);
 }
-.ts-job-title { color: var(--ts-navy) !important; font-weight: 750; font-size: 0.98rem; line-height: 1.32; }
-.ts-job-company { color: #475569 !important; font-size: 0.86rem; margin-top: 5px; }
+.ts-job-title {
+  color: var(--ts-ink) !important;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.ts-job-company { color: var(--ts-muted) !important; font-size: 0.86rem; margin-top: 5px; }
 .ts-job-foot {
   margin-top: auto;
   padding-top: 14px;
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: var(--ts-blue) !important;
+  color: var(--ts-ink) !important;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 .ts-job-badge {
-  color: #1d4ed8 !important;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
+  align-self: flex-start;
+  color: var(--ts-ink) !important;
+  background: var(--ts-accent);
+  border: var(--ts-border);
   padding: 2px 8px;
+  margin-bottom: 8px;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-div[data-testid="stAlert"] { border-radius: 14px; }
-h1, h2, h3, h4 { color: var(--ts-navy); letter-spacing: -0.01em; }
+/* ---------- Alerts, headings, data ---------- */
+div[data-testid="stAlert"] {
+  border: var(--ts-border);
+  border-radius: 0;
+}
+.block-container h1,
+.block-container h2,
+.block-container h3,
+.block-container h4 { color: var(--ts-ink); font-weight: 800; letter-spacing: -0.02em; }
+.block-container h3 { display: flex; align-items: center; gap: 0.55rem; }
+.block-container h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--ts-accent);
+  border: 1.5px solid var(--ts-ink);
+  flex: 0 0 auto;
+}
+div[data-testid="stDataFrame"] {
+  border: var(--ts-border);
+  border-radius: 0;
+  overflow: hidden;
+}
 </style>
-""",
-        unsafe_allow_html=True,
-    )
+"""
+    ).substitute({**palette, "arrow": palette["accent_dark"].lstrip("#")})
+    st.markdown(css, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -260,11 +601,35 @@ def _store_result(result: ScoutResult) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _sidebar_settings() -> tuple[Settings, bool]:
-    st.sidebar.header("Configuration")
+def _sidebar_settings() -> tuple[Settings, bool, str]:
+    st.sidebar.markdown(
+        """
+<div class="ts-brand">
+  <div class="ts-brand-mark">◎</div>
+  <div>
+    <div class="ts-brand-name">Scout Console</div>
+    <div class="ts-brand-sub">Configuration</div>
+  </div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
 
+    # `key` owns the state, so no `index` is passed (avoids Streamlit's
+    # "widget created with default value but also set via Session State" warning).
+    st.session_state.setdefault("theme", DEFAULT_THEME)
+    if st.session_state["theme"] not in THEMES:
+        st.session_state["theme"] = DEFAULT_THEME
+    theme = st.sidebar.selectbox(
+        "Appearance",
+        list(THEMES),
+        key="theme",
+        help="Switches the whole palette live on the next rerun.",
+    )
+
+    st.sidebar.markdown('<div class="ts-side-label">Reasoning</div>', unsafe_allow_html=True)
     provider_label = st.sidebar.selectbox(
-        "Reasoning engine",
+        "Engine",
         list(PROVIDER_OPTIONS),
         index=0,
         help=(
@@ -274,19 +639,26 @@ def _sidebar_settings() -> tuple[Settings, bool]:
     )
     provider = PROVIDER_OPTIONS[provider_label]
     default_model = MODEL_DEFAULTS[provider]
-    model = st.sidebar.text_input("Model", value=default_model, disabled=provider == "heuristic")
+    model = st.sidebar.text_input(
+        "Model",
+        value=default_model,
+        disabled=provider == "heuristic",
+        key=f"model_{provider}",
+    )
 
+    st.sidebar.markdown('<div class="ts-side-label">Market data</div>', unsafe_allow_html=True)
     data_label = st.sidebar.radio(
-        "Jobs data",
+        "Source",
         ["fixture (synthetic)", "live (Adzuna)", "auto"],
         index=0,
         help="Fixture data is bundled and reproducible. Live calls the Adzuna API.",
     )
-    data_mode = {
+    data_modes: dict[str, DataModeName] = {
         "fixture (synthetic)": "fixture",
         "live (Adzuna)": "live",
         "auto": "auto",
-    }[data_label]
+    }
+    data_mode = data_modes[data_label]
 
     plan_approval = st.sidebar.checkbox(
         "Pause for plan approval",
@@ -294,7 +666,7 @@ def _sidebar_settings() -> tuple[Settings, bool]:
         help="Adds a second human-in-the-loop pause before any jobs API calls are made.",
     )
 
-    with st.sidebar.expander("Advanced", expanded=False):
+    with st.sidebar.expander("Advanced controls", expanded=False):
         batch_size = st.slider("Postings per analysis batch", 10, 100, 50, 10)
         max_postings = st.slider("Maximum postings analysed", 50, 1000, 500, 50)
         max_attempts = st.slider("Maximum retrieval rounds", 1, 3, 3)
@@ -312,7 +684,7 @@ def _sidebar_settings() -> tuple[Settings, bool]:
     )
 
     st.sidebar.divider()
-    st.sidebar.caption("Samples")
+    st.sidebar.markdown('<div class="ts-side-label">Quick starts</div>', unsafe_allow_html=True)
     if st.sidebar.button("Load clear sample", width="stretch"):
         st.session_state.request_text = CLEAR_SAMPLE
         st.rerun()
@@ -324,10 +696,28 @@ def _sidebar_settings() -> tuple[Settings, bool]:
         _reset()
         st.rerun()
     st.sidebar.caption(
-        "A run keeps its checkpoint in this browser session. The CLI writes the same "
-        "artifact bundle to disk."
+        "Settings apply live. Collapse this panel for a wider canvas; "
+        "the active configuration stays visible above the brief."
     )
-    return settings, plan_approval
+    return settings, plan_approval, theme
+
+
+def _config_summary(settings: Settings, theme: str) -> None:
+    """Always-visible, live summary of the sidebar configuration."""
+    provider = settings.talent_scout_llm_provider
+    items = [
+        ("Theme", theme),
+        ("Engine", provider),
+        ("Model", "rules" if provider == "heuristic" else settings.talent_scout_llm_model),
+        ("Data", settings.resolved_data_mode()),
+        ("Plan approval", "on" if settings.talent_scout_require_plan_approval else "off"),
+        ("Profile", settings.talent_scout_user_id),
+    ]
+    chips = "".join(
+        f'<span class="ts-chip">{html.escape(label)} <b>{html.escape(str(value))}</b></span>'
+        for label, value in items
+    )
+    st.markdown(f'<div class="ts-config">{chips}</div>', unsafe_allow_html=True)
 
 
 def _configured_status(settings: Settings) -> None:
@@ -769,6 +1159,18 @@ def _save_artifacts(result: ScoutResult) -> None:
     st.success(f"Saved to {target}")
 
 
+def _run_data_mode(result: ScoutResult) -> str:
+    """Best-effort data mode of the finished run (record first, then the run's settings)."""
+    record = result.run_record or {}
+    mode = record.get("mode") or record.get("data_mode") or ""
+    if mode:
+        return str(mode)
+    run_settings = st.session_state.get("settings")
+    if run_settings is not None:
+        return run_settings.resolved_data_mode()
+    return ""
+
+
 def _result_view(runner: ScoutRunner, result: ScoutResult) -> None:
     if result.status == "awaiting_clarification":
         _clarify_view(runner, result)
@@ -794,7 +1196,7 @@ def _result_view(runner: ScoutRunner, result: ScoutResult) -> None:
             st.json(result.run_record)
         return
 
-    if (result.run_record.get("mode") or "") != "live":
+    if _run_data_mode(result) != "live":
         st.info(
             "This brief was generated from synthetic fixture data. It is reproducible and "
             "safe to share as a demo, but it is not a live market reading.",
@@ -835,13 +1237,9 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    _inject_styles()
-    settings, _ = _sidebar_settings()
-    st.title("🔭 Talent Market Scout")
-    st.caption(
-        "A human-in-the-loop LangGraph agent that turns a hiring request into an "
-        "evidence-backed talent market brief."
-    )
+    settings, _, theme = _sidebar_settings()
+    _inject_styles(theme)
+    st.markdown(HERO_HTML, unsafe_allow_html=True)
 
     result = _result()
     runner = st.session_state.get("runner")
