@@ -13,6 +13,7 @@ authors = [{ name = "Talent Market Scout" }]
 keywords = ["langgraph", "langchain", "hiring", "labour-market", "agent"]
 
 dependencies = [
+  "streamlit>=1.50",
   "langgraph>=0.6,<1.0",
   "langchain>=0.3,<1.0",
   "langchain-core>=0.3.72,<1.0",
@@ -38,6 +39,9 @@ dev = [
 
 [project.scripts]
 talent-scout = "talent_scout.cli:main"
+
+[tool.poetry]
+packages = [{ include = "talent_scout", from = "src" }]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/talent_scout"]
